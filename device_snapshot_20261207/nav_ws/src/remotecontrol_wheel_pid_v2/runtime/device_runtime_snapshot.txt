@@ -1,0 +1,7 @@
+PID=2932
+/root/new_progame_wheel_pid_v2/build/remotecontrol_wheel_pid_v2/RemoteControl_WheelPID_V2
+fec3adac064647a5b297b59eac1ee35e5d260fdbbbaec6ffeab5374b8cb3aa24  /proc/2932/exe
+MainPID=2932
+NRestarts=0
+ExecStart={ path=/root/new_progame_wheel_pid_v2/install/remotecontrol_wheel_pid_v2/lib/remotecontrol_wheel_pid_v2/RemoteControl_WheelPID_V2 ; argv[]=/root/new_progame_wheel_pid_v2/install/remotecontrol_wheel_pid_v2/lib/remotecontrol_wheel_pid_v2/RemoteControl_WheelPID_V2 /root/new_progame_wheel_pid_v2/config.xml ; ignore_errors=no ; start_time=[Wed 2026-09-23 12:54:18 CST] ; stop_time=[n/a] ; pid=2932 ; code=(null) ; status=0/0 }
+ActiveEnterTimestamp=Wed 2026-09-23 12:54:18 CST

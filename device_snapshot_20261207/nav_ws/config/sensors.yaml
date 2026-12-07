@@ -1,0 +1,8 @@
+# 传感器安装位姿与开关（P6 预留，实车接入前需标定）
+sensors:
+  radar_fl: {enabled: false, x: 0.30, y: 0.22, z: 0.18, yaw: 0.79, pitch: 0.0, roll: 0.0}
+  radar_rl: {enabled: false, x: -0.30, y: 0.22, z: 0.18, yaw: 2.36, pitch: 0.0, roll: 0.0}
+  radar_fr: {enabled: false, x: 0.30, y: -0.22, z: 0.18, yaw: -0.79, pitch: 0.0, roll: 0.0}
+  radar_rr: {enabled: false, x: -0.30, y: -0.22, z: 0.18, yaw: -2.36, pitch: 0.0, roll: 0.0}
+  camera_left: {enabled: false, x: 0.35, y: 0.06, z: 0.30, yaw: 0.0, pitch: 0.0, roll: 0.0}
+  camera_right: {enabled: false, x: 0.35, y: -0.06, z: 0.30, yaw: 0.0, pitch: 0.0, roll: 0.0}

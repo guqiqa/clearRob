@@ -1,0 +1,36 @@
+[Unit]
+Description=Laifei four-wheel differential controller ROS 2 node
+After=network-online.target systemd-udev-settle.service
+Wants=network-online.target
+[Service]
+Type=simple
+User=root
+Group=root
+WorkingDirectory=/root/new_progame_wheel_pid_v2
+Environment=AMENT_PREFIX_PATH=/opt/ros/humble
+Environment=LD_LIBRARY_PATH=/opt/ros/humble/lib:/opt/ros/humble/lib/aarch64-linux-gnu
+Environment=RMW_IMPLEMENTATION=rmw_fastrtps_cpp
+ExecStartPre=/bin/sh -c '/sbin/ip link set can0 down 2>/dev/null || true; /sbin/ip link set can0 type can bitrate 500000 restart-ms 100; /sbin/ip link set can0 up'
+ExecStartPre=/usr/bin/test -r /dev/ttyS5
+ExecStart=/root/new_progame_wheel_pid_v2/install/remotecontrol_wheel_pid_v2/lib/remotecontrol_wheel_pid_v2/RemoteControl_WheelPID_V2 /root/new_progame_wheel_pid_v2/config.xml
+ExecStopPost=/root/new_progame_wheel_pid_v2/emergency_stop_can.sh can0 2 1 4 3 5
+WatchdogSec=0
+NotifyAccess=main
+Restart=always
+RestartSec=1s
+KillSignal=SIGINT
+TimeoutStopSec=8s
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=laifei-wheel-controller
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=no
+ProtectSystem=full
+ReadWritePaths=/root/new_progame_wheel_pid_v2
+RestrictAddressFamilies=AF_CAN AF_NETLINK AF_UNIX AF_INET AF_INET6
+DeviceAllow=/dev/ttyS5 rw
+CapabilityBoundingSet=CAP_NET_ADMIN CAP_NET_RAW CAP_DAC_READ_SEARCH CAP_DAC_OVERRIDE
+UMask=0077
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,12 @@
+std_msgs/Header header
+string control_mode
+bool motion_allowed
+bool emergency_stop
+bool can_healthy
+bool feedback_valid
+float64 linear_velocity
+float64 angular_velocity
+float64[4] wheel_rpm
+string safety_state
+string fault_reason
+float64 command_age_s

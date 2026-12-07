@@ -1,0 +1,44 @@
+# Explicit prototype-only limits for a taped camera mount.
+navigation_node:
+  ros__parameters:
+    profile: GROUND_BENCH_004
+    request_ttl_s: 0.20
+    grid_max_age_s: 0.50
+    odom_max_age_s: 0.25
+    post_plan_input_timeout_s: 2.0
+    replan_grid_max_age_s: 0.50
+    replan_failure_confirmations: 6
+    allow_reverse: false
+    local_replan_enabled: true
+    planner_clearance_weight: 0.20
+
+safety_supervisor:
+  ros__parameters:
+    motion_request_ttl_s: 0.20
+    max_linear_x_mps: 0.04
+    max_angular_z_radps: 0.15
+    command_publish_rate_hz: 20.0
+    hardware_enabled: false
+    depth_guard_required: true
+    depth_state_timeout_s: 0.50
+    depth_slow_max_linear_mps: 0.03
+
+stereonet_live_depth_bridge:
+  ros__parameters:
+    publish_rate_hz: 10.0
+    publish_depth_state: false
+    max_frame_age_s: 0.75
+    max_odom_age_s: 0.25
+    corridor_half_width_m: 0.50
+    blocked_distance_m: 0.70
+    slow_distance_m: 1.30
+    cluster_resolution_m: 0.10
+    min_cluster_points: 3
+    temporal_hit_increment: 1
+    temporal_miss_decrement: 1
+    temporal_occupied_threshold: 2
+    temporal_max_score: 6
+    # Prototype-only: do not turn FOV-edge returns into synthetic walls that
+    # span the entire rolling grid. Near-field BLOCKED and footprint inflation
+    # remain active.
+    close_fov_edge_walls: false

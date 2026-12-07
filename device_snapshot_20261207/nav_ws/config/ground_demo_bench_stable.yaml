@@ -1,0 +1,26 @@
+# 台架“稳定速度区”验证参数：0.12 m/s 专用，不改变 GROUND_DEMO（地面低速工况）。
+# 圆弧半径 0.60 m 时 omega = 0.12/0.60 = 0.20 rad/s，恰好等于角速度上限。
+navigation_node:
+  ros__parameters:
+    profile: GROUND_DEMO_BENCH_STABLE
+    request_ttl_s: 0.20
+    grid_max_age_s: 4.0
+    odom_max_age_s: 1.50
+safety_supervisor:
+  ros__parameters:
+    motion_request_ttl_s: 0.20
+    max_linear_x_mps: 0.12
+    max_angular_z_radps: 0.50
+    command_publish_rate_hz: 20.0
+    hardware_enabled: false
+demo_mission_manager:
+  ros__parameters:
+    task: FORWARD
+    distance_m: 0.5
+    side_m: 2.0
+    corner_radius_m: 0.6
+    waypoint_step_m: 0.4
+    goal_timeout_s: 90.0
+    mission_timeout_s: 900.0
+    auto_enable_autonomous_mode: false
+    disable_after_finish: true

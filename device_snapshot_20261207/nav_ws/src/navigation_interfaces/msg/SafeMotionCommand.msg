@@ -1,0 +1,10 @@
+std_msgs/Header header
+uint64 sequence
+float64 linear_x
+float64 angular_z
+bool enable
+bool stop_required
+bool emergency_stop
+string source
+string reason
+float64 ttl_s

@@ -1,0 +1,43 @@
+=== pre-ground regression 2026-10-24_20:42:34 ===
+--- A. speed sweep x3 ---
+[sweep] 0.12 done
+[sweep] done tag=preA_rep1
+[sweep] 0.12 done
+[sweep] done tag=preA_rep2
+[sweep] 0.12 done
+[sweep] done tag=preA_rep3
+--- B. bench missions (F/B x3 + rectangle) ---
+[task] FORWARD final=COMPLETED x0=10.496698704378524 x1=11.009393206412147
+[task] FORWARD final=COMPLETED x0=11.009393206412147 x1=11.517737122043282
+[task] FORWARD final=COMPLETED x0=11.517737122043282 x1=12.022640626439097
+[task] BACKWARD final=COMPLETED x0=12.022640626439097 x1=11.537290013238419
+[task] BACKWARD final=COMPLETED x0=11.537290013238419 x1=11.537290013238419
+[task] BACKWARD final=COMPLETED x0=11.14624394547236 x1=10.570790356709228
+[task] RECTANGLE_LOOP final=COMPLETED x0=10.570790356709228 x1=10.612724264413762
+[missions] done
+--- C. stability (idle 5 min + 10 cycles) ---
+v4_pid=23085
+[idle 1] alive=yes rss_kb=20876 fb=true can=true
+[idle 2] alive=yes rss_kb=20876 fb=true can=true
+[idle 3] alive=yes rss_kb=20876 fb=true can=true
+[idle 4] alive=yes rss_kb=20876 fb=true can=true
+[idle 5] alive=yes rss_kb=20876 fb=true can=true
+[idle] done
+[cycle 1] task=FORWARD final=COMPLETED rss_kb=20876
+[cycle 2] task=BACKWARD final=COMPLETED rss_kb=20876
+[cycle 3] task=FORWARD final=COMPLETED rss_kb=20876
+[cycle 4] task=BACKWARD final=COMPLETED rss_kb=20876
+[cycle 5] task=FORWARD final=COMPLETED rss_kb=20876
+[cycle 6] task=BACKWARD final=COMPLETED rss_kb=20876
+[cycle 7] task=FORWARD final=COMPLETED rss_kb=20876
+[cycle 8] task=BACKWARD final=COMPLETED rss_kb=20876
+[cycle 9] task=FORWARD final=COMPLETED rss_kb=20876
+[cycle 10] task=BACKWARD final=COMPLETED rss_kb=20876
+[stability] done
+--- D. feedback injection ---
+[latched] state:
+fault_reason: CHASSIS_FEEDBACK_LOST
+[cleared] state:
+odom latched/after:
+[post] v4 active MANUAL
+=== PRE_GROUND_REGRESSION_DONE 2026-10-24_21:00:34 ===

@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>cleaning_robot_bringup</name>
+  <version>0.1.0</version>
+  <description>Launch files and configuration for the cleaning robot system.</description>
+  <maintainer email="aiview@example.com">AIview Dev</maintainer>
+  <license>Apache-2.0</license>
+  <depend>rclpy</depend>
+  <exec_depend>rtk_driver</exec_depend>
+  <exec_depend>area_mapper</exec_depend>
+  <exec_depend>path_planner</exec_depend>
+  <exec_depend>cleaning_robot_common</exec_depend>
+  <exec_depend>fusion_engine</exec_depend>
+  <export><build_type>ament_python</build_type></export>
+</package>

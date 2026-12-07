@@ -1,0 +1,173 @@
+# 导航/底盘/安全/感知 接口注册表（唯一契约来源）
+# 校验规则：status=active 强制校验；reserved 仅在存在时校验类型；input 只校验类型。
+# 模式说明：
+#   sim      = chassis_adapter 仿真节点提供 /odom + /chassis/state（无硬件输出）
+#   dry_run  = 仿真底盘 + 安全层，不向真实底盘发指令（/cmd_vel 0 个发布者）
+#   bench    = 当前台架过渡链路：wheel_speed_node 提供 /odom + /chassis/state，
+#              hardware_adapter 转发 /cmd_vel 给 Python 速度节点（轮子离地）
+#   hardware = 正式硬件链路（C++ 底盘驱动或 hardware_adapter + 真实传感器）
+version: 1
+
+topics:
+  - name: /cmd_vel
+    type: geometry_msgs/msg/Twist
+    rate_hz: 20.0
+    status: active
+    owner: [hardware_adapter]
+    publishers: {sim: 0, dry_run: 0, bench: 1, hardware: 0}
+    qos: reliable
+    note: v4 安全出口为 /safety/safe_motion_command，/cmd_vel 仅兼容且默认无发布者；hardware 模式要求 0 发布者
+
+  - name: /odom
+    type: nav_msgs/msg/Odometry
+    rate_hz: 20.0
+    status: active
+    owner: [wheel_speed_node, chassis_adapter, laifei_chassis_driver]
+    publishers: {sim: 1, dry_run: 1, bench: 1, hardware: 1}
+    qos: reliable
+    frame: {frame_id: odom, child_frame_id: base_link}
+
+  - name: /tf
+    type: tf2_msgs/msg/TFMessage
+    status: reserved
+    note: 由底盘驱动或 robot_state_publisher 提供；当前 Python 过渡节点未发布 TF
+
+  - name: /chassis/state
+    type: navigation_interfaces/msg/ChassisState
+    rate_hz: 20.0
+    status: active
+    owner: [wheel_speed_node, chassis_adapter, laifei_chassis_driver]
+    publishers: {sim: 1, dry_run: 1, bench: 1, hardware: 1}
+    qos: reliable
+
+  - name: /chassis/cmd_vel_dry_run
+    type: geometry_msgs/msg/Twist
+    rate_hz: 20.0
+    status: active
+    owner: [safety_supervisor]
+    publishers: {sim: 1, dry_run: 1, bench: 1, hardware: 1}
+
+  - name: /chassis/set_autonomous_mode
+    kind: service
+    type: std_srvs/srv/SetBool
+    status: reserved
+    note: 正式 C++ 底盘的服务名（当前过渡方案未使用）
+
+  - name: /navigation/occupancy_grid
+    type: nav_msgs/msg/OccupancyGrid
+    status: active
+    owner: [navigation_scenario, sensor_fusion]
+    publishers: {sim: 1, dry_run: 1, bench: 1, hardware: 0}
+    note: 台架由 scenario 提供；正式链路由 sensor_fusion 融合 4 路雷达/相机后提供
+
+  - name: /navigation/goal
+    type: geometry_msgs/msg/PoseStamped
+    status: active
+    owner: [navigation_scenario]
+    publishers: {sim: 1, dry_run: 1, bench: 1, hardware: 0}
+
+  - name: /navigation/motion_request
+    type: navigation_interfaces/msg/MotionRequest
+    rate_hz: 20.0
+    status: active
+    owner: [navigation_node]
+    note: 仅在目标激活时发布 20 Hz；hardware 检查需在 goal 激活状态下验证频率（idle 时无消息）
+    publishers: {sim: 1, dry_run: 1, bench: 1, hardware: 1}
+    qos: reliable
+
+  - name: /navigation/status
+    type: navigation_interfaces/msg/NavigationStatus
+    status: active
+    owner: [navigation_node]
+    publishers: {sim: 1, dry_run: 1, bench: 1, hardware: 1}
+
+  - name: /safety/safe_motion_command
+    type: navigation_interfaces/msg/SafeMotionCommand
+    rate_hz: 20.0
+    status: active
+    owner: [safety_supervisor]
+    publishers: {sim: 1, dry_run: 1, bench: 1, hardware: 1}
+    qos: reliable
+
+  - name: /safety/status
+    type: std_msgs/msg/String
+    status: active
+    owner: [safety_supervisor]
+    publishers: {sim: 1, dry_run: 1, bench: 1, hardware: 1}
+
+  - name: /safety/emergency_stop
+    type: std_msgs/msg/Bool
+    status: input
+    publishers: {sim: 0, dry_run: 0, bench: 0, hardware: 0}
+
+# ===== 传感器预留接口（P6，已用 fake_radars 验证；真机接入前保留） =====
+  - name: /sensor/radar_fl/targets
+    type: navigation_interfaces/msg/RadarTargetArray
+    status: reserved
+  - name: /sensor/radar_fr/targets
+    type: navigation_interfaces/msg/RadarTargetArray
+    status: reserved
+  - name: /sensor/radar_rl/targets
+    type: navigation_interfaces/msg/RadarTargetArray
+    status: reserved
+  - name: /sensor/radar_rr/targets
+    type: navigation_interfaces/msg/RadarTargetArray
+    status: reserved
+  - name: /perception/health
+    type: navigation_interfaces/msg/PerceptionHealth
+    status: reserved
+  - name: /perception/obstacle_stop
+    type: std_msgs/msg/Bool
+    status: reserved
+  - name: /camera/left/image_raw
+    type: sensor_msgs/msg/Image
+    status: reserved
+  - name: /camera/right/image_raw
+    type: sensor_msgs/msg/Image
+    status: reserved
+  - name: /camera/stereo/depth
+    type: sensor_msgs/msg/Image
+    status: reserved
+
+  # ===== 固定演示任务（M1/M2/M3，demo_mission_manager） =====
+  - name: /navigation/goal_reverse
+    type: geometry_msgs/msg/PoseStamped
+    status: reserved
+    note: 直线后退目标（导航节点专用；位置必须在车体后方 ±30° 内）；正式接口前保持 reserved
+  - name: /navigation/goal_straight
+    type: geometry_msgs/msg/PoseStamped
+    status: reserved
+    note: 无网格直线目标（短直边用，导航节点直接生成直线轨迹，避免栅格规划畸变）
+  - name: /navigation/goal_arc
+    type: geometry_msgs/msg/PoseStamped
+    status: reserved
+    note: 圆弧转角目标（目标位姿=弧线终点+终点航向）；导航节点按恒定曲率弧执行，用于矩形圆角
+  - name: /demo_mission/status
+    type: std_msgs/msg/String
+    status: reserved
+    note: 任务状态 state=...;task=...;segment=i/n;reason=...
+  - name: /demo_mission/start
+    kind: service
+    type: std_srvs/srv/Trigger
+    status: reserved
+    note: 启动一次固定任务（FORWARD/BACKWARD/RECTANGLE_LOOP）
+  - name: /demo_mission/stop
+    kind: service
+    type: std_srvs/srv/Trigger
+    status: reserved
+    note: 中止任务并关闭自主模式（零速）
+
+services:
+  - name: /control/set_autonomous_mode
+    type: std_srvs/srv/SetBool
+    status: active
+    owner: [safety_supervisor]
+
+  - name: /chassis/set_autonomous_mode
+    type: std_srvs/srv/SetBool
+    status: active
+    owner: [laifei_chassis_driver]
+
+  - name: /set_autonomous_mode
+    type: std_srvs/srv/SetBool
+    status: deprecated

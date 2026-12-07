@@ -1,0 +1,33 @@
+# Draft contract. Move to cleaning_robot_interfaces after interface review.
+# The action server must call ManeuverManager and route all commands through
+# safety_supervisor. It must never publish chassis commands directly.
+
+# Goal
+string intent
+string template_id
+string operation_mode
+geometry_msgs/Pose2D start_pose
+bool has_target_pose
+geometry_msgs/Pose2D target_pose
+float64 distance_m
+float64 lateral_offset_m
+float64 forward_length_m
+float64 radius_m
+int8 direction
+---
+# Result
+bool success
+string status
+string error_code
+string message
+float64 final_position_error_m
+float64 final_heading_error_rad
+---
+# Feedback
+string state
+float32 progress
+uint32 nearest_index
+float64 position_error_m
+float64 heading_error_rad
+float64 cross_track_error_m
+string phase

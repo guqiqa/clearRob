@@ -1,0 +1,12 @@
+std_msgs/Header header
+string request_id
+uint64 sequence
+float64 ttl_s
+float64 linear_x
+float64 angular_z
+string phase
+string state
+float64 progress
+bool stop_required
+string reason
+string[] safety_constraints

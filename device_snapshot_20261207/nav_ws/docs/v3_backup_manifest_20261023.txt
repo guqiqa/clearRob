@@ -1,0 +1,190 @@
+v3 / systemd 切换备份清单（只读备份结果）
+================================================
+
+备份时间：2026-10-23 21:39:56 +08:00（设备本地时间，设备 RTC 不持久，已人工校时）
+设备 IP：192.168.137.10
+主机名：ubuntu
+内核：Linux ubuntu 6.1.83-DR-PL5.2_V1.1.0 #53 SMP PREEMPT ... aarch64
+备份目录：/root/backup_systemd_switch_20261023_2139
+
+本次操作范围：复制 + 哈希 + 只读核对；未执行 systemctl enable/start/stop/restart/daemon-reload，
+未执行 ip link set，未启动任何电机或进程。
+
+一、备份目录结构
+------------------------------------------------
+  app/          v3 出厂 app 二进制/源码/config/脚本
+  v3/           v3 C++ 底盘补丁构建（build 二进制 + src）
+  scripts/      台架/任务/测试脚本（start_v4_bench、stability_run 等）
+  configs/      导航 YAML、env.sh、interface_register、已安装 nav 配置
+  deps/         v4 依赖脚本（sbus_emu、prep_config、launch 文件）与文档
+  systemd/      systemd 单元核对输出（只读）
+  verification/ 只读状态快照（pgrep、can0、eth0）
+  SHA256SUMS    备份内 66 个文件的 sha256 清单
+  versions.txt  关键二进制/配置哈希
+  MANIFEST.txt  同本清单
+
+二、关键文件哈希
+------------------------------------------------
+v3 出厂 app 二进制（/root/chassis_ros2_app_20260921/RemoteControl_WheelPID_V2）
+  sha256 4408ec27d7235c9ac1dade80041fd1f2fe68628d022985a99e588908c953f21f
+  md5    59c21bb407368428a1c22d656b06ad58
+v3 C++ 补丁构建二进制（/root/chassis_ros2_nav_v3/build/RemoteControl_WheelPID_V2）
+  sha256 c1f5d8b6be822d29f2d0adac5721f26bb866d4fabb3a724503a2c6c2647f48e1
+  md5    829052eb019f30bc169bad5421366468   <-- 之前验收记录引用的 v3 哈希
+v4 二进制（/root/chassis_ros2_nav_v4/build/RemoteControl_WheelPID_V2）
+  sha256 c3d7674ba46a78e16b4851c58363e0b95af9f8371b6e5f320d628d06962d38c8
+v4 main.cpp
+  sha256 9106b5357dac5e37fe139425403e3803869b4cd20c2a8b116de312c73a72e321
+v4 config.xml（speed 模式，限幅 0.15/0.30）
+  sha256 653faa2d5059812bba4bcf9bd938e0fc038517decce7a82fec101b6d814efc96
+v4 config_current_mode.xml（current 模式样本，非默认）
+  sha256 46d51bc0fcbf415cd6befc1730feb75d216e144d08f697e37a835e60b551e578
+
+三、systemd 核对（只读）
+------------------------------------------------
+1) systemctl cat laifei-wheel-controller.service  ->  "No files found for laifei-wheel-controller.service."
+2) systemctl is-enabled laifei-wheel-controller.service -> "Failed to get unit file state ... No such file or directory"
+3) systemctl is-active laifei-wheel-controller.service -> "inactive"
+   （说明：inactive 是因为该 unit 根本不存在，不代表存在一个被禁用的 v3 服务）
+4) systemctl list-unit-files | grep -iE "laifei|wheel|chassis|sbus" -> NONE
+5) systemctl list-units --all 同上 -> NONE
+6) find /etc/systemd /lib/systemd /usr/lib/systemd -iname "*laifei*|*chassis*|*wheel*" -> 无结果
+7) /etc/rc.local 仅 shebang；crontab 无条目；无 systemd 单元引用 RemoteControl_WheelPID/wheel_speed_node/sbus_emu
+结论：当前设备没有 v3/systemd 单元，也没有开机自动启动底盘控制器的机制；
+      v3 通过手动脚本 start_chassis_ros2.sh 启动（sbus_emu + 控制器 + 自动 /set_autonomous_mode true）。
+
+四、依赖审计
+------------------------------------------------
+A. v3 手动启动（start_chassis_ros2.sh）依赖：
+   - ROS 2 Humble（source /opt/ros/humble/setup.bash）
+   - sbus_emu.py（中位帧，PTY 写入 /tmp/sbus_emu_path）
+   - prep_config.py（生成 config_emu.xml）
+   - 控制器自身打开 can0（脚本不配置 bitrate；can0 DOWN/未配置时启动失败）
+   - 启动完成后自动调用 /set_autonomous_mode true（具备运动使能能力）
+
+B. v4 启动（start_v4_bench.sh）依赖与顺序：
+   1. can0 配置并 UP：ip link set can0 down/type can bitrate 500000/up/txqueuelen 1000
+   2. sbus_emu.py 启动并产生 /tmp/sbus_emu_path（中性帧）
+   3. 生成 config_emu.xml（把 SBus_Port 替换为 PTY）
+   4. v4 二进制启动（打开 CAN、/odom、/chassis/state、/chassis/set_autonomous_mode）
+   5. ros2 launch navigation_ros2 navigation_hardware_dry_run.launch.py（navigation_node + safety_supervisor）
+   6. flat_ground_grid.py（台架空白栅格；hardware 正式链路应由 sensor_fusion 提供）
+   7. demo_mission_manager / 手动目标（按任务启动）
+   安全默认：chassis MANUAL、safety disabled、零速；不自动使能自主模式。
+
+C. 运行依赖路径：
+   - /root/nav_ws/env.sh：ROS_DOMAIN_ID=0、AMENT/LD/PYTHON 路径、FASTDDS UDPv4
+   - /root/nav_ws/install/navigation_interfaces（cmake config + libs）
+   - /root/chassis_ros2_nav_v4/src/config.xml（+ 运行时 config_emu.xml）
+   - /root/nav_ws/config/*.yaml、已安装 navigation_ros2 的 config/*.yaml、launch 文件
+
+D. 控制权冲突风险：
+   - v3 控制器、v4 控制器、Python wheel_speed_node、hardware_adapter 都会绑定 can0；
+     **任何时刻只允许一个 CAN 控制者**，禁止同时运行（会重复帧/抢控制）。
+   - v3 启动脚本会自动 `/set_autonomous_mode true`；v4 也暴露该兼容别名，
+     误用 v3 脚本会对 v4 使能自主模式（虽无命令不运动，但状态被改变）。
+   - 当前无 systemd 单元，因此不存在“服务抢占”问题；但也没有自动启动/守护。
+   - can0 配置不跨重启保留；若做 systemd 单元必须包含 can0 初始化 ExecStartPre。
+   - sbus_emu 当前无守护；若启动 v4 前未就绪，v4 将失败或行为不确定。
+
+五、只读验证结果（21:39:56）
+------------------------------------------------
+- pgrep RemoteControl|wheel_speed_node|hardware_adapter|sbus_emu|navigation_node|safety_supervisor|demo_mission_manager -> NONE
+- can0：state UP，ERROR-ACTIVE（berr-counter tx 0 rx 0），bitrate 500000，sample-point 0.875；
+  re-started/bus-errors/arbit-lost/error-warn/error-pass/bus-off 全 0；RX/TX errors=0 dropped=0；
+- eth0：UP，1Gbps（历史 link flap 5 次已记录，本次未新增）；
+- 未发现 v3/v4/速度节点残留；未执行任何启停或接口变更。
+
+六、回滚命令（文本记录，本次未执行）
+------------------------------------------------
+# 当前不存在 v3 systemd 单元，因此“回滚”= 移除/禁用将来的 v4 单元并回到手动 v3 链路：
+# 1) 停用并删除 v4 单元（仅在未来安装后使用）
+#    systemctl disable --now laifei-chassis-v4.service
+#    rm -f /etc/systemd/system/laifei-chassis-v4.service
+#    systemctl daemon-reload
+# 2) 确认无残留进程
+#    pkill -INT -f RemoteControl_WheelPID_V2
+#    pkill -f sbus_emu
+# 3) 手动恢复 v3 链路（会打开 can0、启动 sbus_emu、自动使能自主模式）
+#    bash /root/ros2_bridge/stop_v4_bench.sh
+#    bash /root/ros2_bridge/start_chassis_ros2.sh
+# 4) 校验 v3 哈希（期望 829052eb019f30bc169bad5421366468）
+#    md5sum /root/chassis_ros2_nav_v3/build/RemoteControl_WheelPID_V2
+
+七、切换前置条件
+------------------------------------------------
+[x] hardware 接口检查全绿（FAIL=0）
+[x] v4 长时间稳定性 PASS（idle 10 min + 20/20 往复）
+[x] 备份完成（本清单，66 文件 sha256，关键哈希已记录）
+[x] 依赖/启动顺序/冲突风险已核对
+[ ] 切换窗口现场确认（人员、急停、断电可立即执行）
+[ ] 切换后 dry-run + 轮子离地 F/B/R 复测
+
+附：备份内 66 个文件 SHA256 清单（同 /root/backup_systemd_switch_20261023_2139/SHA256SUMS）
+------------------------------------------------
+9db6ef7b03e0d2e6b5eb1d504ba9740e1599230f83c032b41e348c4f83aa12a9  ./app/FREEZE_INFO.txt
+4408ec27d7235c9ac1dade80041fd1f2fe68628d022985a99e588908c953f21f  ./app/RemoteControl_WheelPID_V2
+2cd7c5d5002ddb2e9f03fff14c361e898717b0a1225421d312248cd869bdf09d  ./app/app_web_control.py
+0cc5a0305640a233dab10809bd3fba5db7ed2287ef3fa04694177a67f39b5347  ./app/config.xml
+b5f5b5d395b7d355de171c969899cb81b89460248dbed94aa39c3e09bfea2708  ./app/config.xml.bak_before_id_dir_fix_20261021
+5289a6441390a270a898bb6deaf9b0d27de21ada01f97c3f7389e3f8238c3e57  ./app/config_emu.xml
+0cc5a0305640a233dab10809bd3fba5db7ed2287ef3fa04694177a67f39b5347  ./app/config_fixed.xml
+7084db11803c42a9ee5e3aef1af8d182215c33fdb4c19a019b58839d6cd4ccf9  ./app/emergency_stop_can.sh
+099f66445979d4b9e73f6cc95f46f4e1b67a88acc32d82500edf37cce7baa5bb  ./app/main.cpp
+5d8880a11c4493eb52326d5c71ee82ead96f2a51c748d66085018cc7a2034d26  ./app/odometry.cpp
+e630a3b1683e5e9369dcf1c7f7d14e2927b461f42bbc0b710cdffa47010459a9  ./app/odometry.h
+5d9af905b027246f64163e0e5cad7181a70a010830927193360a2bd02f1d7293  ./configs/env.sh
+23cc62b9fdb039213ffa54d8d41164d5e5302692f04ce9d74e21d0439b88a0d2  ./configs/ground_demo.yaml
+8f28c6515177ab3e3869093cf363d3ba4902c8a6ccc0528b38b9d214bd44e643  ./configs/ground_demo_bench_stable.yaml
+a89a50d332fb56be02c113e0dfa24de65cb14f489552693e67fe64ca0aaca556  ./configs/interface_register.yaml
+10c98372ecf311f286cb05d322cf3a7d5f194a4ddc60bd300b580364a9db2800  ./configs/navigation.yaml
+43c17cdeea81e0ac41ef1aa4d410442b4b076b7ddb1f26bd0d198d89571336df  ./configs/operation_profiles.yaml
+8322cfbfe2fa7542ed18a7d6f02aeb4d53454159d05b940cae80407be7cf25e2  ./configs/sensors.yaml
+a5315d835b89c3dde983e142b475add8d5901498514473263c0428f523585c6e  ./deps/acceptance_20261022.md
+e0b4e175d3e6d75d51fc55eed26530cf170ded20be76cebe09e99e29d6feb82d  ./deps/demo_mission_20261022.md
+2148d4148072496e8e5f211b2ef9cbf024a33e17737dc95bbe8e182ed970f23d  ./deps/handover_prompt_20261022.md
+06a8bd9b822d625f316ad8cfdff10234e6d21fff8c4ad0109f524b9ede703b60  ./deps/interface_matrix.md
+c8a047e1bcdaeadb1542ce4dd2015a3c7271ee53c034142e28d93567ad4ec158  ./deps/navigation_hardware_dry_run.launch.py
+17fa4e854cd8f107eb8f03f9ce633fa42648bfae3f7217924dcf78a1aee54719  ./deps/prep_config.py
+ac52aa04d0f2dc01d1ba7b6191304a236f98fe5b57f309905edfe569f40c20ea  ./deps/run_demo_mission.sh
+d644fcbbc13087bc0411767574b41143892d1f75b9b91e15ff261a07c7b15191  ./deps/safe_startup_policy.md
+0f3c6da37a4fb7ac09501464ae4fc5af9176cc29754448447138cf560f71cd98  ./deps/sbus_emu.py
+12d1912c5a152b4d1d81be50b5cc0bcdea6cdbb1fb25256487facdada59d6d85  ./deps/start_nav_hardware_dry_run.sh
+b72b8d87d2ef864c56caf334b6ce02a08c2a28a6f5110028b6cbd6a6e7f161af  ./deps/start_v4_bench.sh
+852873f001b42c3f5b91cb90c4f99f5e1c8083883d674310cbfe644d25cd0df6  ./deps/systemd_switch_plan_v4_20261023.md
+a6f9e935c252073fd28032bbb75c81e8c2c4c8f969e85f2a44e503660ace32e3  ./scripts/audit_v4_interfaces.py
+f734f5219622a38330269570e50a0755862bdb9cb24f534fac9f7b0473a8604e  ./scripts/bench_repeat.sh
+9a3f7f36b937d9ac8e935251deabab319178fd8eb53d6014ae8abe2b8b201ec2  ./scripts/fault_test_v4.sh
+a2edc36cef46e47d107dc8a5430098c0406ab6956bd9f4fe3e15214d8a8aab02  ./scripts/feedback_inject_test2.sh
+a230ccc9f9a383ee47025a8f45e632631d2059a1fa3c18b02dfe0afae8481e7c  ./scripts/flat_ground_grid.py
+7712206812b1b01893df9721ea24e3eabd58625931d9f25d468a4d973de6c195  ./scripts/ft_parse.py
+1beaeab63c8cd3990194391dec4538250ea1ae0b2fbfeb22137cd51d18e2f104  ./scripts/net_test_v4.sh
+17fa4e854cd8f107eb8f03f9ce633fa42648bfae3f7217924dcf78a1aee54719  ./scripts/prep_config.py
+504a7184bbbc9f0faaec9bc3446b99f0fab6df3c6fdeca1ef67d815d53534ae5  ./scripts/pub_safe_cmd.py
+343d8649752b360b7522817410908d3d6694f490c875efe32d19451fb17a7e64  ./scripts/record_trace.py
+ac52aa04d0f2dc01d1ba7b6191304a236f98fe5b57f309905edfe569f40c20ea  ./scripts/run_demo_mission.sh
+fafae5606ddbbeb1f7923009af72e05ee8f645756a53cac0ced8a8f36eaf3d25  ./scripts/run_mission_bench.sh
+432aba3abbaf91506232d95698cfebd158a416c78224a2d8e1955818d9fe03fe  ./scripts/run_mission_bench_v4.sh
+0f3c6da37a4fb7ac09501464ae4fc5af9176cc29754448447138cf560f71cd98  ./scripts/sbus_emu.py
+68daa6794ef2017f00d7198812e02f669f38d994484bc383714473b16d4b953f  ./scripts/speed_mission_runs.sh
+67445fb7622bacf3087ceeffa551752febca2e642fca09137b3ea6ffabea5ec6  ./scripts/speed_sweep_v4.sh
+8431b9655f39512f2edf2aa9b18c2c2b682853178282678bf04e597d41bc034c  ./scripts/stability_run.sh
+8f59093ff08d26bdf11980e6074fa9a0287d2acafcbaa46db452b37b98deb423  ./scripts/start_chassis_ros2.sh
+12d1912c5a152b4d1d81be50b5cc0bcdea6cdbb1fb25256487facdada59d6d85  ./scripts/start_nav_hardware_dry_run.sh
+b72b8d87d2ef864c56caf334b6ce02a08c2a28a6f5110028b6cbd6a6e7f161af  ./scripts/start_v4_bench.sh
+56670701768e0b2eb55a95123a66fc378ec42b2aa0d06fb9f66a00d8649ccdec  ./scripts/stop_chassis_ros2.sh
+5a8a08faa0be030a46950f3254f2b745e42e28cdc1539b7299c353a45d689d66  ./scripts/stop_nav.sh
+01425b68744a708d2713b0975258fa2a4a7f865a39217f0b5e979a70221ecaf4  ./scripts/stop_v4_bench.sh
+c2bd88d04d369daf9683a0920f181b4ea7fa0065995ae70559dbe62591c594c4  ./scripts/sweep_driver.py
+46eac4776805db3e38331095cf59a55ea70cb8293073565c8d1cc4aca7257007  ./scripts/v4_rejection_test.py
+402093738dbe0459b9390cc0185125f19dce415643cdd236860a59557aa49a02  ./systemd/unit_audit.txt
+c195f2cc4e12042a28d31301e8c6208c0065d1514b17624cce42424759493491  ./v3/CMakeCache.txt
+4817528e57b5d6245ddc794ba1be20f9806c00134fdd3edd5f606b79fdf9aa74  ./v3/CMakeLists.txt
+c1f5d8b6be822d29f2d0adac5721f26bb866d4fabb3a724503a2c6c2647f48e1  ./v3/RemoteControl_WheelPID_V2
+ffb1ff8bb9be1f4f19823591bbd0779178ddb41e80fb04abb2790d97ebea3571  ./v3/config.xml
+ffb1ff8bb9be1f4f19823591bbd0779178ddb41e80fb04abb2790d97ebea3571  ./v3/config.xml.bak
+66c71177752166b1839c03486e54c8981a08b42627c9d34ed33132f312d5c3b2  ./v3/main.cpp
+5d8880a11c4493eb52326d5c71ee82ead96f2a51c748d66085018cc7a2034d26  ./v3/odometry.cpp
+e630a3b1683e5e9369dcf1c7f7d14e2927b461f42bbc0b710cdffa47010459a9  ./v3/odometry.h
+a53e94a5c56d362ff51044e58ab788ebfc74ffcbeba8ebd5436f22db8027811e  ./v3/package.xml
+c01a199f51489f748bd320bd14021ae7f3533a86c6f7e12d3475ecab383313ea  ./verification/readonly_state.txt

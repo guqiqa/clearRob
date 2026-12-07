@@ -1,0 +1,28 @@
+snapshot=20261207_1915_device_snapshot
+created_at=2026-11-16T02:59:29+08:00
+hostname=ubuntu
+uname=Linux ubuntu 6.1.83-DR-PL5.2_V1.1.0 #53 SMP PREEMPT Wed Sep 30 15:24:46 CST 2026 aarch64 aarch64 aarch64 GNU/Linux
+--- chassis ---
+d7ff771440aff8fcc74341d0ba9f3000b91894dd2c28aff56a148eec5a34c137  /root/chassis_ros2_nav_v4/src/config.xml
+fceb2f2eabbd5612bfdafad8331f989deb1ca021506ccda52b0b83b4265cadf2  /root/chassis_ros2_nav_v4/src/main.cpp
+--- cleaning_robot_ws key files ---
+f922ea0394eeea63211d0075967491ee996ce7d550d4314dd65259455b00e2a1  /root/cleaning_robot_ws/src/area_mapper/area_mapper/__init__.py
+52769e2d1722515bcc6d2f01bc71679cb7c4688a642b48414cce1423888eb937  /root/cleaning_robot_ws/src/area_mapper/area_mapper/area_editor.py
+95e57392edda2d02ec1a370e87cee1a5349df2434fc9da580c6ab15c6260025d  /root/cleaning_robot_ws/src/area_mapper/area_mapper/area_mapper_node.py
+03fe93a45379908464de03ad863300597b5b18bd30889486d66471484e389afc  /root/cleaning_robot_ws/src/area_mapper/area_mapper/collect_cli.py
+526a51e0e90c8a2af12c5153aebb8c24a6b4304bfc2b656b8edbf18168422d2f  /root/cleaning_robot_ws/src/area_mapper/area_mapper/coords.py
+0a2b2794c3ed8a0197494149ca83fb4634f76708351284a0058839aa2dcf7e08  /root/cleaning_robot_ws/src/area_mapper/area_mapper/geometry.py
+3b2e946e892dd52fda08f95498d84a156aae02e6198a0f430825b0e3a3eba72c  /root/cleaning_robot_ws/src/area_mapper/area_mapper/map_io.py
+bacfd02da49e4e11aab0b019cc74c125a8e485132bf8dc11d1b4a0b73648f21b  /root/cleaning_robot_ws/src/area_mapper/area_mapper/sim_fix_pub.py
+1f8e309a26ff768c320c474c6ee40aafaf248a6279ea5a0fd1ef9266ed702c1d  /root/cleaning_robot_ws/src/area_mapper/area_mapper/tracker.py
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  /root/cleaning_robot_ws/src/cleaning_robot_drivers/rtk_driver/rtk_driver/__init__.py
+1c615410cd9c9b46c6c8cc5804c1a4dfdee7343b7edc6fc3fbb2241c7fdf2d10  /root/cleaning_robot_ws/src/cleaning_robot_drivers/rtk_driver/rtk_driver/rtk_node.py
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  /root/cleaning_robot_ws/src/path_planner/path_planner/__init__.py
+eba6e0449338f7cbffd33e32bfdcc1d0d8ae0a1920f77bce827c81e4d2e60b6f  /root/cleaning_robot_ws/src/path_planner/path_planner/path_planner_node.py
+4c294a2be3f959b3260cd1ce0e6d0d4b6c4573db77a9daa9bbbd930c55505257  /root/cleaning_robot_ws/src/path_planner/path_planner/waypoint_executor.py
+2e38c75aff15ca7fb7320c20c8a9760e14886ad07a4fa6c7829a9be15b26793d  /root/cleaning_robot_ws/src/path_planner/path_planner/zigzag.py
+--- edu scripts ---
+31b7f6d5f0eef6bfda23c154901f5e4cf9cb33bffe4cb67c63c608ebded8168a  /root/ros2_bridge/edu/edu_heading_pid_lab.py
+fea2fdd9a878936073d8477aa95a86d201cb71460a9063bd0ab2dd4f6b42837f  /root/ros2_bridge/edu/edu_lab_common.py
+211b4ee966332fed4c7ac6957df3d20d7e2c43d265fd8423205204880fdc3822  /root/ros2_bridge/edu/edu_wheel_rpm_lab.py
+f4ef42abb0f8437ab6881747b3315d34eed251e0cd4ae704e600c92f3bf947d9  /root/ros2_bridge/edu/edu_lab_teardown.sh

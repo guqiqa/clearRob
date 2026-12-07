@@ -1,0 +1,281 @@
+version: 1
+
+profiles:
+  SNOW:
+    min_turn_radius_m: 1.3
+    max_speed_mps: 0.30
+    max_angular_velocity_radps: 0.40
+    max_angular_acceleration_radps2: 0.80
+    phase_transition_stop_s: 0.15
+    phase_settle_s: 0.10
+    tracker:
+      lookahead_points: 3
+      nearest_search_window_points: 64
+      max_nearest_index_step: 16
+      heading_gain: 1.8
+      pose_filter_alpha: 1.0
+      position_tolerance_m: 0.12
+      heading_tolerance_rad: 0.14
+      max_cross_track_error_m: 0.45
+      timeout_margin_s: 4.0
+      reverse_max_cross_track_error_m: 0.35
+      reverse_timeout_margin_s: 5.0
+      transition_max_cross_track_error_m: 0.25
+      phase_transition_timeout_s: 1.0
+
+  GROUND_DEMO:
+    min_turn_radius_m: 0.35
+    max_speed_mps: 0.10
+    max_angular_velocity_radps: 0.20
+    max_angular_acceleration_radps2: 0.20
+    phase_transition_stop_s: 0.15
+    phase_settle_s: 0.10
+    tracker:
+      lookahead_points: 4
+      nearest_search_window_points: 64
+      max_nearest_index_step: 16
+      heading_gain: 2.2
+      pose_filter_alpha: 0.80
+      position_tolerance_m: 0.10
+      heading_tolerance_rad: 0.15
+      max_cross_track_error_m: 0.45
+      timeout_margin_s: 10.0
+      reverse_max_cross_track_error_m: 0.20
+      reverse_timeout_margin_s: 10.0
+      transition_max_cross_track_error_m: 0.30
+      phase_transition_timeout_s: 1.0
+    templates:
+      U_TURN:
+        radius_scale: 1.15
+        speed_scale: 0.75
+        lookahead_points: 6
+
+  # 台架稳定速度区验证 profile（0.12 m/s）：只用于验证任务链，不改变地面限速。
+  # 圆弧角速度 = v / r = 0.12 / 0.60 = 0.20 rad/s，正好贴住 max_angular_velocity。
+  GROUND_DEMO_BENCH_STABLE:
+    min_turn_radius_m: 0.35
+    max_speed_mps: 0.12
+    max_angular_velocity_radps: 0.20
+    max_angular_acceleration_radps2: 0.20
+    phase_transition_stop_s: 0.10
+    phase_settle_s: 0.05
+    tracker:
+      lookahead_points: 4
+      nearest_search_window_points: 64
+      max_nearest_index_step: 16
+      heading_gain: 2.2
+      pose_filter_alpha: 0.80
+      # 不要求原地旋转收尾：位置 0.12 m、航向 0.30 rad（约 17°）内即完成，
+      # 残余航向由下一段直线/圆弧继续修正（安全层禁止 linear=0 的旋转）。
+      position_tolerance_m: 0.12
+      heading_tolerance_rad: 0.30
+      max_cross_track_error_m: 0.50
+      # 低速段（0.12 m/s）实际跟踪偏慢，给足超时余量，避免“慢但安全”的段被误判超时
+      timeout_margin_s: 25.0
+      reverse_max_cross_track_error_m: 0.25
+      reverse_timeout_margin_s: 25.0
+      transition_max_cross_track_error_m: 0.35
+      phase_transition_timeout_s: 1.0
+    templates:
+      U_TURN:
+        radius_scale: 1.15
+        speed_scale: 0.75
+        lookahead_points: 6
+
+  GROUND_BENCH_005:
+    min_turn_radius_m: 0.35
+    max_speed_mps: 0.05
+    max_angular_velocity_radps: 0.20
+    max_angular_acceleration_radps2: 0.20
+    phase_transition_stop_s: 0.10
+    phase_settle_s: 0.05
+    tracker:
+      lookahead_points: 4
+      nearest_search_window_points: 64
+      max_nearest_index_step: 16
+      heading_gain: 2.2
+      pose_filter_alpha: 0.80
+      position_tolerance_m: 0.12
+      heading_tolerance_rad: 0.30
+      max_cross_track_error_m: 0.50
+      timeout_margin_s: 25.0
+      reverse_max_cross_track_error_m: 0.25
+      reverse_timeout_margin_s: 25.0
+      transition_max_cross_track_error_m: 0.35
+      phase_transition_timeout_s: 1.0
+  # Taped-camera prototype canary. Commanded 0.04 m/s keeps measured chassis
+  # feedback near 0.05 m/s after the observed low-speed controller overshoot.
+  GROUND_BENCH_004:
+    min_turn_radius_m: 0.35
+    max_speed_mps: 0.04
+    max_angular_velocity_radps: 0.15
+    max_angular_acceleration_radps2: 0.15
+    phase_transition_stop_s: 0.10
+    phase_settle_s: 0.05
+    tracker:
+      lookahead_points: 4
+      nearest_search_window_points: 64
+      max_nearest_index_step: 16
+      heading_gain: 2.2
+      pose_filter_alpha: 0.80
+      position_tolerance_m: 0.12
+      heading_tolerance_rad: 0.30
+      max_cross_track_error_m: 0.50
+      timeout_margin_s: 30.0
+      reverse_max_cross_track_error_m: 0.25
+      reverse_timeout_margin_s: 30.0
+      transition_max_cross_track_error_m: 0.35
+      phase_transition_timeout_s: 1.0
+  GROUND_BENCH_008:
+    min_turn_radius_m: 0.35
+    max_speed_mps: 0.08
+    max_angular_velocity_radps: 0.20
+    max_angular_acceleration_radps2: 0.20
+    phase_transition_stop_s: 0.10
+    phase_settle_s: 0.05
+    tracker:
+      lookahead_points: 4
+      nearest_search_window_points: 64
+      max_nearest_index_step: 16
+      heading_gain: 2.2
+      pose_filter_alpha: 0.80
+      position_tolerance_m: 0.12
+      heading_tolerance_rad: 0.30
+      max_cross_track_error_m: 0.50
+      timeout_margin_s: 25.0
+      reverse_max_cross_track_error_m: 0.25
+      reverse_timeout_margin_s: 25.0
+      transition_max_cross_track_error_m: 0.35
+      phase_transition_timeout_s: 1.0
+  GROUND_BENCH_010:
+    min_turn_radius_m: 0.35
+    max_speed_mps: 0.10
+    max_angular_velocity_radps: 0.20
+    max_angular_acceleration_radps2: 0.20
+    phase_transition_stop_s: 0.10
+    phase_settle_s: 0.05
+    tracker:
+      lookahead_points: 4
+      nearest_search_window_points: 64
+      max_nearest_index_step: 16
+      heading_gain: 2.2
+      pose_filter_alpha: 0.80
+      position_tolerance_m: 0.12
+      heading_tolerance_rad: 0.30
+      max_cross_track_error_m: 0.50
+      timeout_margin_s: 25.0
+      reverse_max_cross_track_error_m: 0.25
+      reverse_timeout_margin_s: 25.0
+      transition_max_cross_track_error_m: 0.35
+      phase_transition_timeout_s: 1.0
+  GROUND_BENCH_012:
+    min_turn_radius_m: 0.35
+    max_speed_mps: 0.12
+    max_angular_velocity_radps: 0.20
+    max_angular_acceleration_radps2: 0.20
+    phase_transition_stop_s: 0.10
+    phase_settle_s: 0.05
+    tracker:
+      lookahead_points: 4
+      nearest_search_window_points: 64
+      max_nearest_index_step: 16
+      heading_gain: 2.2
+      pose_filter_alpha: 0.80
+      position_tolerance_m: 0.12
+      heading_tolerance_rad: 0.30
+      max_cross_track_error_m: 0.50
+      timeout_margin_s: 25.0
+      reverse_max_cross_track_error_m: 0.25
+      reverse_timeout_margin_s: 25.0
+      transition_max_cross_track_error_m: 0.35
+      phase_transition_timeout_s: 1.0
+  MOWING:
+    min_turn_radius_m: 1.2
+    max_speed_mps: 0.50
+    max_angular_velocity_radps: 0.50
+    max_angular_acceleration_radps2: 1.00
+    phase_transition_stop_s: 0.15
+    phase_settle_s: 0.10
+    tracker:
+      lookahead_points: 4
+      nearest_search_window_points: 64
+      max_nearest_index_step: 16
+      heading_gain: 1.8
+      pose_filter_alpha: 1.0
+      position_tolerance_m: 0.12
+      heading_tolerance_rad: 0.14
+      max_cross_track_error_m: 0.45
+      timeout_margin_s: 4.0
+      reverse_max_cross_track_error_m: 0.35
+      reverse_timeout_margin_s: 5.0
+      transition_max_cross_track_error_m: 0.25
+      phase_transition_timeout_s: 1.0
+
+  SWEEPING:
+    min_turn_radius_m: 0.9
+    max_speed_mps: 0.50
+    max_angular_velocity_radps: 0.60
+    max_angular_acceleration_radps2: 1.20
+    phase_transition_stop_s: 0.15
+    phase_settle_s: 0.10
+    tracker:
+      lookahead_points: 4
+      nearest_search_window_points: 64
+      max_nearest_index_step: 16
+      heading_gain: 1.8
+      pose_filter_alpha: 0.80
+      position_tolerance_m: 0.12
+      heading_tolerance_rad: 0.14
+      max_cross_track_error_m: 0.45
+      timeout_margin_s: 4.0
+      reverse_max_cross_track_error_m: 0.35
+      reverse_timeout_margin_s: 5.0
+      transition_max_cross_track_error_m: 0.25
+      phase_transition_timeout_s: 1.0
+    templates:
+      U_TURN:
+        radius_scale: 1.15
+        speed_scale: 0.75
+        lookahead_points: 6
+      N_SHIFT:
+        speed_scale: 0.75
+        lookahead_points: 6
+
+simulation:
+  dt_s: 0.05
+  max_duration_s: 90.0
+  seed: 20260920
+
+scenarios:
+  - name: ideal
+    command_delay_s: 0.0
+    linear_scale: 1.0
+    angular_scale: 1.0
+    lateral_slip_ratio: 0.0
+    low_speed_deadzone_mps: 0.0
+    position_noise_std_m: 0.0
+    yaw_noise_std_rad: 0.0
+  - name: light_error
+    command_delay_s: 0.05
+    linear_scale: 0.95
+    angular_scale: 0.95
+    lateral_slip_ratio: 0.03
+    low_speed_deadzone_mps: 0.01
+    position_noise_std_m: 0.02
+    yaw_noise_std_rad: 0.005
+  - name: normal_error
+    command_delay_s: 0.10
+    linear_scale: 0.90
+    angular_scale: 0.90
+    lateral_slip_ratio: 0.05
+    low_speed_deadzone_mps: 0.02
+    position_noise_std_m: 0.05
+    yaw_noise_std_rad: 0.01
+  - name: poor_error
+    command_delay_s: 0.20
+    linear_scale: 0.85
+    angular_scale: 0.85
+    lateral_slip_ratio: 0.10
+    low_speed_deadzone_mps: 0.03
+    position_noise_std_m: 0.10
+    yaw_noise_std_rad: 0.02

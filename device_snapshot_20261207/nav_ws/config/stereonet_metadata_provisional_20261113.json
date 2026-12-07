@@ -1,0 +1,254 @@
+{
+  "baseline_m": 0.06985559024644741,
+  "camera_info": {
+    "d": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "distortion_model": "plumb_bob",
+    "height": 352,
+    "k": [
+      375.92669147234295,
+      0.0,
+      331.8377914428711,
+      0.0,
+      243.24668271739836,
+      179.31985305337344,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "p": [
+      375.92669147234295,
+      0.0,
+      331.8377914428711,
+      0.0,
+      0.0,
+      243.24668271739836,
+      179.31985305337344,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0
+    ],
+    "projection_origin": "depth image right-camera optical origin; Tx=Ty=0",
+    "r": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "width": 640
+  },
+  "device_source_calibration": "/root/stereonet_depth_20261106/bin/calibration.yaml",
+  "extrinsics": {
+    "fit": {
+      "candidate_points": 60000,
+      "downward_pitch_deg": 10.909015888879479,
+      "height_m": 0.3721975694052604,
+      "inlier_points": 60000,
+      "inlier_ratio": 1.0,
+      "line_intercept": -0.3790473549828032,
+      "line_slope": 0.19273284449420505,
+      "median_residual_m": 0.002836,
+      "residual_threshold_m": 0.035
+    },
+    "mount": {
+      "pitch": 0.19039824541332276,
+      "roll": 0.0,
+      "x": 0.25,
+      "y": 0.0,
+      "yaw": 0.0,
+      "z": 0.3721975694052604
+    },
+    "provisional": true,
+    "source": "open_scene_floor_plane_fit",
+    "source_file": "D:\\AIview\\newest\\ros2_navigation_workspace_20260923\\config\\camera_extrinsics_floorfit_stereonet_20261113.json",
+    "transform": {
+      "child": "stereonet_rectified_right",
+      "composition": "R_base_mount_pitch * R_forward_left_up_from_optical",
+      "parent": "base_link",
+      "rotation_matrix": [
+        [
+          0.0,
+          -0.1892499586722077,
+          0.981928945057924
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.981928945057924,
+          -0.1892499586722077
+        ]
+      ],
+      "rotation_xyzw": [
+        -0.5452636881987025,
+        0.5452636881987025,
+        -0.4502082966049694,
+        0.4502082966049694
+      ],
+      "translation": [
+        0.25,
+        0.0,
+        0.3721975694052604
+      ]
+    }
+  },
+  "fallback_comparison": {
+    "cx": {
+      "derived": 331.8377914428711,
+      "fallback": 326.2711536,
+      "relative_difference": 0.017061385235716108
+    },
+    "cy": {
+      "derived": 179.31985305337344,
+      "fallback": 165.3467712,
+      "relative_difference": 0.08450773941313847
+    },
+    "fx": {
+      "derived": 375.92669147234295,
+      "fallback": 441.2432247,
+      "relative_difference": 0.14802841057121174
+    },
+    "fy": {
+      "derived": 243.24668271739836,
+      "fallback": 206.2812076,
+      "relative_difference": 0.17919943143380343
+    }
+  },
+  "fallback_difference_over_1pct": true,
+  "frame_convention": "ROS optical: x right, y down, z forward",
+  "frame_id": "stereonet_rectified_right",
+  "intrinsics": {
+    "cx": 331.8377914428711,
+    "cy": 179.31985305337344,
+    "fx": 375.92669147234295,
+    "fy": 243.24668271739836
+  },
+  "model_height": 352,
+  "model_width": 640,
+  "rotation_strategy": "ROTATE_90_COUNTERCLOCKWISE",
+  "schema": "stereonet_camera_info_v1",
+  "source_calibration": "D:\\AIview\\newest\\ros2_navigation_workspace_20260923\\config\\calibration\\qsm602ha_stereonet_544x640_c31e5621.yaml",
+  "source_calibration_sha256": "c31e5621099cb2b7236a3644240071e9836e99f071fc89013d251e539d7a152e",
+  "source_height": 640,
+  "source_width": 544,
+  "stereo_rectify": {
+    "alpha": 0.0,
+    "flags": "CALIB_ZERO_DISPARITY",
+    "p1": [
+      [
+        375.92669147234295,
+        0.0,
+        265.86931800842285,
+        0.0
+      ],
+      [
+        0.0,
+        375.92669147234295,
+        331.8377914428711,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ]
+    ],
+    "p2": [
+      [
+        375.92669147234295,
+        0.0,
+        265.86931800842285,
+        0.0
+      ],
+      [
+        0.0,
+        375.92669147234295,
+        331.8377914428711,
+        -26.260580922194645
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ]
+    ],
+    "q": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        -265.86931800842285
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        -331.8377914428711
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        375.92669147234295
+      ],
+      [
+        0.0,
+        0.0,
+        14.315246589028087,
+        -0.0
+      ]
+    ],
+    "r1": [
+      [
+        0.9999738883864727,
+        -0.0019753219820145,
+        -0.006951305510875161
+      ],
+      [
+        0.001919174299778554,
+        0.9999655573402192,
+        -0.008074707627624723
+      ],
+      [
+        0.006967016236899608,
+        0.008061156017093427,
+        0.9999432376132272
+      ]
+    ],
+    "r2": [
+      [
+        0.9999724549542823,
+        -0.0024753133842546396,
+        0.006997296360400452
+      ],
+      [
+        0.002684976628944411,
+        0.999542845934761,
+        -0.030114615075418218
+      ],
+      [
+        -0.00691955440816575,
+        0.03013257314416267,
+        0.9995219596399592
+      ]
+    ]
+  },
+  "vertical_baseline": true
+}

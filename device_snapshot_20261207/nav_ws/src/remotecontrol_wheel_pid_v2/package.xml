@@ -1,0 +1,13 @@
+﻿<?xml version="1.0"?>
+<package format="3">
+  <name>remotecontrol_wheel_pid_v2</name>
+  <version>2.2.0</version>
+  <description>Laifei V2 standalone four-wheel differential controller packaged with ament.</description>
+  <maintainer email="dev@laifei.local">Laifei</maintainer>
+  <license>Proprietary</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>
